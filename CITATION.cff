@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "この教科書を引用する場合は、以下の情報を使用してください。"
+type: book
+title: "Cancer"
+abstract: "がんを扱う、誰でも読めて誰でも編集に参加できるオープンソース教科書（Shoka 所蔵）。"
+authors:
+  - name: "The Shoka Cancer Contributors"
+repository-code: "https://github.com/shoka-org/cancer"
+url: "https://shoka-org.github.io/cancer/"
+license: CC0-1.0
+keywords:
+  - cancer
+  - oncology
+  - open textbook
+  - open educational resources
