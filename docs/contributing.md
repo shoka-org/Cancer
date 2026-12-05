@@ -7,8 +7,7 @@
 ```text
 contents/
   ja/                  日本語版の本文（1 ファイル = 1 章）
-  references.bib       参考文献（全言語で共通）
-docs/                  執筆ガイドとガバナンス
+docs/                  執筆ガイド・引用ガイド・ガバナンス
 figs/                  図版（本文から相対パスで参照）
 publication/           印刷版・電子書籍版の生成設定（準備中）
 scripts/               検査などの補助スクリプト
@@ -27,10 +26,15 @@ tests/                 scripts/ のテスト
 
 ## 参考文献と引用
 
-1. 文献を [`contents/references.bib`](../contents/references.bib) に BibTeX 形式で追加します。キーは `第一著者の姓 + 年 + タイトルの最初の単語`（例: `smith2024cancer`）。
-2. 本文の該当する記述の直後に `[@smith2024cancer]` と書きます。複数なら `[@a2020x; @b2021y]`。
-3. 優先する資料: 査読付き論文（できれば総説）、診療ガイドライン、公的機関の統計・報告書。
-4. 統計値や推奨は時間とともに変わります。年と出典を本文に明記してください。
+文献は Markdown の脚注（`[^key]`）で示します。書式・必須項目・文献の選び方は [引用ガイド](citations.md) にまとめています。
+
+```markdown
+…という報告がある。[^smith2024-review]
+
+[^smith2024-review]: （引用ガイドの書式に従った書誌情報）
+```
+
+引用ガイドは本の方針の一部で、Issue での議論を経て変えられます。
 
 ## 図版
 
@@ -41,7 +45,7 @@ tests/                 scripts/ のテスト
 ## 検査
 
 ```bash
-node scripts/check-contents.mjs   # ファイル名・H1・相対リンク・引用キーの検査
+node scripts/check-contents.mjs   # ファイル名・H1・相対リンク・脚注の対応の検査
 node --test                # 検査スクリプト自体のテスト
 ```
 

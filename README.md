@@ -30,7 +30,7 @@
 最も中心的な貢献は、本文の執筆と改訂です。標準的な **Issue → fork → Pull Request → レビュー → マージ** の流れで進めます。
 
 1. 誤り・分かりにくい箇所・加えたい内容を [Issue](https://github.com/shoka-org/cancer/issues) で共有する（テンプレートあり）。
-2. fork して `contents/ja/` を編集し、文献を `contents/references.bib` に追加する。
+2. fork して `contents/ja/` を編集し、根拠となる文献を脚注（`[^key]`）で示す（[引用ガイド](docs/citations.md)）。
 3. `node scripts/check-contents.mjs` で書式を確認する。
 4. テンプレートに沿って Pull Request を送る。
 
@@ -41,8 +41,7 @@
 ```text
 .github/          Issue / Pull Request テンプレート、CI
 contents/ja/      日本語版の本文（1 ファイル = 1 章）
-contents/references.bib  参考文献
-docs/             執筆ガイド・ガバナンス
+docs/             執筆ガイド・引用ガイド・ガバナンス
 figs/             図版
 publication/      印刷版・電子書籍版の生成設定（準備中）
 scripts/          検査スクリプト

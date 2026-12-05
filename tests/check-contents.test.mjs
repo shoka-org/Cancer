@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { checkContents, parseBibKeys } from '../scripts/check-contents.mjs';
+import { checkContents, checkFootnotes } from '../scripts/check-contents.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -30,24 +30,30 @@ describe('checker', () => {
     return checkContents(dir).flatMap(({ problems }) => problems);
   };
 
-  test('parses bib keys and ignores comments', () => {
-    const keys = parseBibKeys('% @article{commented,\n@book{real2024key,\n  title={x}}\n');
-    assert.deepEqual([...keys], ['real2024key']);
+  test('matches footnote references with definitions', () => {
+    assert.deepEqual(checkFootnotes('a[^x] b[^x]\n\n[^x]: Source.\n'), []);
+    assert.deepEqual(checkFootnotes('a[^missing]\n'), [
+      'footnote referenced but not defined: [^missing]',
+    ]);
+    assert.deepEqual(checkFootnotes('a\n\n[^unused]: Source.\n'), [
+      'footnote defined but never referenced: [^unused]',
+    ]);
+    assert.deepEqual(checkFootnotes('a[^d]\n\n[^d]: One.\n[^d]: Two.\n'), [
+      'footnote defined more than once: [^d]',
+    ]);
   });
 
   test('accepts a well-formed chapter', () => {
     const problems = setup({
-      'contents/references.bib': '@article{doe2024x,\n}\n',
-      'contents/ja/00-a.md': '# A\n\nSee [next](./01-b.md) [@doe2024x].\n',
-      'contents/ja/01-b.md': '# B\n\n```\n# not a heading\n```\n',
+      'contents/ja/00-a.md': '# A\n\nSee [next](./01-b.md).[^doe2024]\n\n[^doe2024]: Doe, *Book* (2024).\n',
+      'contents/ja/01-b.md': '# B\n\n```\n# not a heading [^in-code]\n```\n',
     });
     assert.deepEqual(problems, []);
   });
 
   test('reports naming, heading, link and citation problems', () => {
     const problems = setup({
-      'contents/references.bib': '',
-      'contents/ja/Intro.md': 'no heading [x](./missing.md) [@nobody2024]\n',
+      'contents/ja/Intro.md': 'no heading [x](./missing.md) [^nobody2024]\n',
     });
     assert.equal(problems.length, 4);
   });

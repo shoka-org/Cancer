@@ -4,7 +4,7 @@
 //   - ファイル名が「2 桁の数字-英小文字の slug.md」になっているか（例: 01-introduction.md）
 //   - 本文に H1（# 見出し）がちょうど 1 つあるか（サイトの章タイトルになる）
 //   - 相対リンク・画像の参照先が存在するか
-//   - 引用 [@key] が contents/references.bib に登録されているか
+//   - 脚注 [^key] の参照と定義が対応しているか（書式そのものは検査しない。docs/citations.md 参照）
 //
 // 使い方: node scripts/check-contents.mjs [repoRoot]
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -13,15 +13,27 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const FILE_NAME = /^\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 
-/** BibTeX からキーの集合を取り出す（% で始まるコメント行は無視） */
-export function parseBibKeys(bib) {
-  const keys = new Set();
-  for (const line of bib.split('\n')) {
-    if (line.trimStart().startsWith('%')) continue;
-    const m = line.match(/^\s*@\w+\s*\{\s*([^,\s]+)\s*,/);
-    if (m) keys.add(m[1]);
+/**
+ * 脚注の参照と定義の対応を調べ、問題の一覧を返す。
+ * 定義: 行頭の `[^key]:`。参照: それ以外の `[^key]`。
+ */
+export function checkFootnotes(markdown) {
+  const problems = [];
+  const defined = new Map();
+  for (const [, key] of markdown.matchAll(/^ {0,3}\[\^([^\]\s]+)\]:/gm)) {
+    defined.set(key, (defined.get(key) ?? 0) + 1);
   }
-  return keys;
+  const referenced = new Set();
+  for (const [, key] of markdown.matchAll(/\[\^([^\]\s]+)\](?!:)/g)) referenced.add(key);
+
+  for (const [key, count] of defined) {
+    if (count > 1) problems.push(`footnote defined more than once: [^${key}]`);
+    if (!referenced.has(key)) problems.push(`footnote defined but never referenced: [^${key}]`);
+  }
+  for (const key of referenced) {
+    if (!defined.has(key)) problems.push(`footnote referenced but not defined: [^${key}]`);
+  }
+  return problems;
 }
 
 /** コードブロック・インラインコード・HTML コメントを除いた本文 */
@@ -33,7 +45,7 @@ function stripCode(markdown) {
 }
 
 /** 1 ファイル分の検査。問題の一覧（文字列）を返す */
-export function checkFile(filePath, { bibKeys = new Set() } = {}) {
+export function checkFile(filePath) {
   const problems = [];
   const name = path.basename(filePath);
   const text = stripCode(readFileSync(filePath, 'utf8'));
@@ -51,18 +63,13 @@ export function checkFile(filePath, { bibKeys = new Set() } = {}) {
     if (!existsSync(target)) problems.push(`broken relative link: ${url}`);
   }
 
-  for (const [, key] of text.matchAll(/\[@([^\]\s;,]+)/g)) {
-    if (!bibKeys.has(key)) problems.push(`citation key not found in references.bib: @${key}`);
-  }
-
+  problems.push(...checkFootnotes(text));
   return problems;
 }
 
 /** リポジトリ全体の検査。{ file, problems }[] を返す */
 export function checkContents(repoRoot) {
   const contentsDir = path.join(repoRoot, 'contents');
-  const bibPath = path.join(contentsDir, 'references.bib');
-  const bibKeys = existsSync(bibPath) ? parseBibKeys(readFileSync(bibPath, 'utf8')) : new Set();
 
   const results = [];
   for (const lang of readdirSync(contentsDir)) {
@@ -70,7 +77,7 @@ export function checkContents(repoRoot) {
     if (!statSync(langDir).isDirectory()) continue;
     for (const name of readdirSync(langDir).filter((n) => n.endsWith('.md')).sort()) {
       const file = path.join(langDir, name);
-      results.push({ file: path.relative(repoRoot, file), problems: checkFile(file, { bibKeys }) });
+      results.push({ file: path.relative(repoRoot, file), problems: checkFile(file) });
     }
   }
   return results;
