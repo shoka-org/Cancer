@@ -6,7 +6,7 @@ body:
     id: location
     attributes:
       label: 該当箇所
-      description: ファイル名と節（例 contents/ja/01-introduction.md「本書の構成」）
+      description: ファイル名と節（例 contents/ja/00-preface.md「本書の構成」）
     validations:
       required: true
   - type: dropdown

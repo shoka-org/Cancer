@@ -20,7 +20,7 @@ tests/                 scripts/ のテスト
   例: `02-cells-and-genomes.md`
 - ファイルの先頭に `# 章タイトル` を 1 つだけ書きます。frontmatter は使いません。
 - 節は `##`、小節は `###` を使います。
-- 新しい章を加えるときは、先に Issue で章立てについて合意してください（[序論](../contents/ja/01-introduction.md) のたたき台を参照）。
+- 新しい章を加えるときは、先に Issue で章立てについて合意してください（[まえがき](../contents/ja/00-preface.md) の「本書の構成」を参照）。
 
 これらの規則は [Shoka のサイト](https://shoka-org.github.io/cancer/) が本文を取り込む際の前提にもなっています。
 
